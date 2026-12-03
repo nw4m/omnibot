@@ -72,16 +72,14 @@ client.once('ready', async () => {
 });
 
 client.on('interactionCreate', async interaction => {
-  if (!interaction.isChatInputCommand() && !interaction.isButton()) return;
-
-  if (!OWNERS.includes(interaction.user.id)) {
-    if (interaction.isRepliable()) {
-      return interaction.reply({ content: 'Hmm, sorry, but I can\'t do that command in this version because the code hoster did not grant you permission . You can build your own version from the [source code](https://github.com/nw4m/omnibot) here.', flags: 64 });
-    }
-    return;
-  }
-
   if (interaction.isChatInputCommand()) {
+    if (!OWNERS.includes(interaction.user.id)) {
+      if (interaction.isRepliable()) {
+        return interaction.reply({ content: 'Hmm, sorry, but I can\'t do that command in this version because the code hoster did not grant you permission . You can build your own version from the [source code](https://github.com/nw4m/omnibot) here.', flags: 64 });
+      }
+      return;
+    }
+
     const command = client.commands.get(interaction.commandName);
     if (!command) return;
 
@@ -93,6 +91,16 @@ client.on('interactionCreate', async interaction => {
   }
 
   if (interaction.isButton()) {
+    if (interaction.customId.endsWith("_back") || interaction.customId.includes("_back_")) {
+      try {
+        const { handleRoleplayButton } = require("./lib/roleplayHelper");
+        const handled = await handleRoleplayButton(interaction, client);
+        if (handled) return;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
     for (const command of client.commands.values()) {
       if (command.handleButton) {
         try {
