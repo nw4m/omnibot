@@ -66,6 +66,7 @@ GIPHY_API_KEY=your_giphy_key
 | `/base64 <mode> <text>` | Encode or decode base64 |
 | `/hash <algorithm> <text>` | Hash text with md5, sha1, sha256 or sha512 |
 | `/timestamp [date] [time] [utc_offset]` | Show every Discord timestamp format for a date |
+| `/color <hex>` | Show HEX, RGB and HSL for a color with accent preview |
 
 ---
 
