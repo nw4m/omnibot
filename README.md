@@ -63,6 +63,7 @@ GIPHY_API_KEY=your_giphy_key
 | `/userinfo [user]` | Username, ID, account creation date, avatar and public badges |
 | `/ping` | Round-trip latency and WebSocket ping |
 | `/snowflake <id>` | Validate a Discord ID and show its creation date |
+| `/base64 <mode> <text>` | Encode or decode base64 |
 
 ---
 
