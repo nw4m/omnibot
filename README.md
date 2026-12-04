@@ -68,6 +68,7 @@ GIPHY_API_KEY=your_giphy_key
 | `/timestamp [date] [time] [utc_offset]` | Show every Discord timestamp format for a date |
 | `/color <hex>` | Show HEX, RGB and HSL for a color with accent preview |
 | `/github <query>` | Look up a GitHub user or repository |
+| `/regex <pattern> <text> [flags]` | Test a regex pattern against text (1s timeout for safety) |
 
 ---
 
