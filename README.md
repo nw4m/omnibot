@@ -64,6 +64,7 @@ GIPHY_API_KEY=your_giphy_key
 | `/ping` | Round-trip latency and WebSocket ping |
 | `/snowflake <id>` | Validate a Discord ID and show its creation date |
 | `/base64 <mode> <text>` | Encode or decode base64 |
+| `/hash <algorithm> <text>` | Hash text with md5, sha1, sha256 or sha512 |
 
 ---
 
