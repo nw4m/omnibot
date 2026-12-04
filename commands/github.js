@@ -5,7 +5,7 @@ https://github.com/nw4m/omnibot
 https://discord.gg/JRkD2gRbzT
 */
 
-const { SlashCommandBuilder, ContainerBuilder, SeparatorBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, ContainerBuilder, SeparatorBuilder, MediaGalleryBuilder, MessageFlags } = require('discord.js');
 const axios = require('axios');
 
 module.exports = {
@@ -67,6 +67,8 @@ module.exports = {
 
     if (text.length > 3800) text = text.slice(0, 3800) + '\n...(truncated)';
 
+    const avatarUrl = !isRepo && data.avatar_url ? data.avatar_url : null;
+
     const card = new ContainerBuilder()
       .addTextDisplayComponents(
         (t) => t.setContent(`# GitHub ${isRepo ? 'Repository' : 'User'}`)
@@ -75,6 +77,12 @@ module.exports = {
       .addTextDisplayComponents(
         (t) => t.setContent(text)
       );
+
+    if (avatarUrl) {
+      card.addMediaGalleryComponents(
+        new MediaGalleryBuilder().addItems([{ media: { url: avatarUrl } }])
+      );
+    }
 
     await interaction.editReply({
       flags: MessageFlags.IsComponentsV2 | 64,
