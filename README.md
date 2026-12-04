@@ -60,6 +60,7 @@ GIPHY_API_KEY=your_giphy_key
 |---------|-------------|
 | `/avatar [user]` | Get the avatar and banner of a user |
 | `/send <msg>` | Make the bot send your message (you get a private confirmation, the message itself is posted normally) |
+| `/userinfo [user]` | Username, ID, account creation date, avatar and public badges |
 
 ---
 
