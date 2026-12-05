@@ -21,7 +21,7 @@ module.exports = {
   async execute(interaction) {
     const query = interaction.options.getString('query', true).trim();
 
-    await interaction.deferReply({ flags: 64 });
+    await interaction.deferReply();
 
     const isRepo = query.includes('/');
     const url = isRepo
@@ -85,7 +85,7 @@ module.exports = {
     }
 
     await interaction.editReply({
-      flags: MessageFlags.IsComponentsV2 | 64,
+      flags: MessageFlags.IsComponentsV2,
       components: [card],
       allowedMentions: { parse: [] }
     });
