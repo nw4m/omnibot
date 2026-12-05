@@ -86,7 +86,11 @@ client.on('interactionCreate', async interaction => {
     try {
       await command.execute(interaction);
     } catch (err) {
+      if (err.code === 50027) return;
       console.error(err);
+      const reply = { content: 'Something went wrong.', flags: 64 };
+      if (interaction.deferred) interaction.editReply(reply).catch(() => null);
+      else interaction.reply(reply).catch(() => null);
     }
   }
 
