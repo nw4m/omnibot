@@ -118,6 +118,9 @@ function notFoundReason(res) {
   if (res.status === 404) return 'status 404';
   const title = getMeta(res.html, 'og:title') || res.html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || '';
   if (/not found/i.test(title)) return `title "${title.trim()}"`;
+  if (/guns\.lol:\s*Everything you want/i.test(title)) return 'site homepage title';
+  const canonical = res.html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1] || '';
+  if (/\/claim-user/i.test(canonical)) return 'canonical points to /claim-user';
   const text = visibleText(res.html);
   const idx = text.search(/user not found/i);
   if (idx !== -1) {
