@@ -28,7 +28,7 @@ Fill in `.env` before running.
 | `CLIENT_ID` | Your bot's application ID |
 | `OWNERS` | Comma-separated owner user IDs |
 | `GIPHY_API_KEY` | Giphy API key for roleplay GIFs ([get one free](https://developers.giphy.com)) |
-| `GUNSLOL_USER` | Optional. A guns.lol username suggested by `/gunslol` when a profile isn't found |
+| `GUNSLOL_USER` | A guns.lol username suggested by `/gunslol` when a profile isn't found |
 
 All commands are **owner only**. Only IDs listed in `OWNERS` can use them.
 
