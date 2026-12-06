@@ -48,6 +48,8 @@ All commands are **owner-only**. Only IDs listed in `OWNERS` can use them.
 | `/color <hex>` | Show HEX, RGB and HSL with accent preview |
 | `/github <query>` | Look up a GitHub user or repository |
 | `/regex <pattern> <text> [flags]` | Test a regex pattern (1s timeout) |
+| `/gunslol <username>` | guns.lol profile card: bio, views, UID, sound/video/cursor links, connections |
+ 
 
 ---
 
@@ -128,6 +130,7 @@ omnibot/
 │   ├── color.js
 │   ├── github.js
 │   ├── regex.js
+|   ├── gunslol.js
 │   └── roleplay/
 │       └── ... (45 commands)
 ├── lib/
@@ -143,8 +146,4 @@ omnibot/
 
 ## License
 
-This project is source-available. You may build your own version but you may not redistribute it as your own.
-
----
-
-ㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤㅤ © 2026 **wisky**. All rights reserved.
+This project is source available. You may build your own version but you may not redistribute it as your own.
