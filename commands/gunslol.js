@@ -132,26 +132,49 @@ function notFoundReason(res) {
   return null;
 }
 
+function findJoined(text) {
+  const re = /"([A-Za-z_]*(?:created|joined|register|signup|since|date)[A-Za-z_]*)"\s*:\s*(?:"([^"]{4,40})"|(\d{9,13}))/gi;
+  const found = [];
+  let m;
+  while ((m = re.exec(text))) {
+    const raw = m[2] ?? m[3];
+    let ms = null;
+    if (/^\d+$/.test(raw)) ms = raw.length <= 10 ? Number(raw) * 1000 : Number(raw);
+    else {
+      const t = Date.parse(raw);
+      if (!Number.isNaN(t)) ms = t;
+    }
+    if (ms !== null && ms > Date.UTC(2019, 0, 1) && ms <= Date.now() + 86400000) found.push({ key: m[1], ms });
+  }
+  const pick = found.find((f) =>
+    /(created|joined|register|signup|since)/i.test(f.key) &&
+    !/(update|last|expire|end|next|until|premium|subscri|login|seen)/i.test(f.key)
+  );
+  return { joined: pick ? Math.floor(pick.ms / 1000) : null };
+}
+
 function parseProfile(html, cleanUser) {
   const unescaped = html.replace(/\\"/g, '"').replace(/\\\//g, '/').replace(/\\u0026/g, '&');
 
   const rawTitle = getMeta(html, 'og:title') || html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] || '';
   const title = decodeEntities(rawTitle).replace(/\s*\|\s*guns\.lol$/i, '').trim() || null;
-  const description = getMeta(html, 'og:description') || getMeta(html, 'description') || null;
+
+  let description = getMeta(html, 'og:description') || getMeta(html, 'description') || null;
+  if (description && /link-in-bio pages with guns\.lol/i.test(description)) description = null;
+
   const ogImage = getMeta(html, 'og:image');
 
   let views = null;
-  const viewsJson = unescaped.match(/"(?:views|view_count|viewCount|profileViews|profile_views|pageViews)"\s*:\s*"?(\d+)/i);
+  const viewsJson = unescaped.match(/"(?:page_views|views|view_count|viewCount|profileViews|profile_views|pageViews)"\s*:\s*"?(\d+)/i);
   const viewsText = unescaped.match(/([\d,.]+[KM]?)\s*views/i);
   if (viewsJson) views = viewsJson[1];
   else if (viewsText) views = viewsText[1].replace(/,/g, '');
+  if (/"hide_views"\s*:\s*true/i.test(unescaped)) views = null;
 
   const uid = unescaped.match(/"uid"\s*:\s*"?(\d+)/i)?.[1] || null;
 
   const r2 = unique(unescaped.match(/https?:\/\/r2\.guns\.lol\/[^\s"'<>\\)]+/gi) || []);
-
   const siteAsset = (u) => /\/\/(assets|og)\.guns\.lol/i.test(u);
-
   const genericMedia = (exts) => unique(
     (unescaped.match(new RegExp(`https?:\\/\\/[^\\s"'<>\\\\)]+\\.(?:${exts})(?:\\?[^\\s"'<>\\\\)]*)?`, 'gi')) || [])
   ).filter((u) => !siteAsset(u));
@@ -194,6 +217,8 @@ function parseProfile(html, cleanUser) {
     } catch {}
   }
 
+  const { joined } = findJoined(unescaped);
+
   return {
     username: cleanUser,
     title,
@@ -206,6 +231,7 @@ function parseProfile(html, cleanUser) {
     backgroundVideo: videos[0] || null,
     uid,
     cursor,
+    joined,
   };
 }
 
@@ -261,8 +287,10 @@ module.exports = {
 
     if (!data) {
       const ownerUser = process.env.GUNSLOL_USER;
-      const suggestion = ownerUser ? ` check out [${ownerUser}](https://guns.lol/${ownerUser}) tho.` : '';
-      return interaction.editReply({ content: `User not found, check out [${ownerUser || 'me'}](https://guns.lol/${ownerUser || ''}) tho.`, allowedMentions: { parse: [] } });
+      return interaction.editReply({
+        content: `User not found, check out [${ownerUser}](https://guns.lol/${ownerUser}) tho.`,
+        allowedMentions: { parse: [] }
+      });
     }
 
     const profileUrl = `https://guns.lol/${data.username || username}`;
@@ -326,9 +354,12 @@ module.exports = {
       card.addTextDisplayComponents((t) => t.setContent(`connections: ${socialLinks}`));
     }
 
-    if (data.views) {
+    const footerParts = [];
+    if (data.views) footerParts.push(`**${data.views}** views`);
+    if (data.joined) footerParts.push(`joined <t:${data.joined}:D>`);
+    if (footerParts.length > 0) {
       card.addSeparatorComponents(new SeparatorBuilder());
-      card.addTextDisplayComponents((t) => t.setContent(`**${data.views}** views`));
+      card.addTextDisplayComponents((t) => t.setContent(footerParts.join(' • ')));
     }
 
     await interaction.editReply({
